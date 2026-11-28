@@ -105,3 +105,50 @@ document.addEventListener("DOMContentLoaded", () => {
   $("ent").addEventListener("change", () => { if ($("ent").value && !$("sal").value) $("sal").value = aIso(mas(aFecha($("ent").value), 1)); });
   if ($("clave").value) cargar();
 });
+
+// ---------- RESERVAS (servidor de pagos) ----------
+const escH = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const eur = n => (Math.round(n * 100) / 100).toString().replace(".", ",") + " €";
+let listaRes = [];
+const apiAdmin = ruta => API_URL.replace(/\/+$/, "") + ruta;
+const cabAdmin = () => ({ "X-Admin-Password": $("adminPass").value.trim(), "Content-Type": "application/json" });
+function msgRes(t, ok) { $("msgReservas").textContent = t; $("msgReservas").className = ok ? "ok" : "err"; }
+function pintarReservas() {
+  const todas = $("verTodas").checked;
+  const v = listaRes.filter(r => todas || ["confirmada", "cancelada", "conflicto"].includes(r.estado));
+  $("listaReservas").innerHTML = v.length ? v.map(r => {
+    const botones = r.estado === "confirmada"
+      ? `<button type="button" data-c="${escH(r.codigo)}" data-r="1">Cancelar y devolver señal</button> <button type="button" data-c="${escH(r.codigo)}" data-r="0">Cancelar sin devolver</button>` : "";
+    return `<div class="rango"><span><strong>${escH(r.codigo)}</strong> · ${escH(r.cabanaNombre)} · ${escH(r.entrada)} → ${escH(r.salida)} (${r.noches} n.)
+      <span class="small">${escH(r.cliente.nombre)} · ${escH(r.cliente.telefono)} · ${escH(r.cliente.email)}</span>
+      <span class="small">Total ${eur(r.totalEstancia)} · señal ${eur(r.senal)} · <strong>pendiente en destino ${eur(r.resto)}</strong> · estado: ${escH(r.estado)}</span></span>${botones}</div>`;
+  }).join("") : "<p>No hay reservas.</p>";
+}
+async function cargarReservas() {
+  if (typeof API_URL === "undefined" || !API_URL) { msgRes("Falta la dirección del servidor (API_URL) en config.js.", false); return; }
+  try {
+    const r = await fetch(apiAdmin("/api/admin/reservas"), { headers: cabAdmin() });
+    if (r.status === 401) { msgRes("Contraseña incorrecta.", false); return; }
+    if (!r.ok) throw new Error(r.status);
+    listaRes = (await r.json()).reservas;
+    try { localStorage.setItem("ezaro_admin_pass", $("adminPass").value.trim()); } catch (e) {}
+    msgRes("Reservas cargadas: " + listaRes.length, true); pintarReservas();
+  } catch (e) { msgRes("No se pudieron cargar las reservas.", false); }
+}
+document.addEventListener("DOMContentLoaded", () => {
+  try { $("adminPass").value = localStorage.getItem("ezaro_admin_pass") || ""; } catch (e) {}
+  $("btnReservas").addEventListener("click", cargarReservas);
+  $("verTodas").addEventListener("change", pintarReservas);
+  $("listaReservas").addEventListener("click", async e => {
+    const b = e.target.closest("[data-c]"); if (!b) return;
+    const devolver = b.dataset.r === "1";
+    if (!confirm((devolver ? "¿Cancelar y DEVOLVER la señal de " : "¿Cancelar SIN devolver la señal de ") + b.dataset.c + "?")) return;
+    try {
+      const r = await fetch(apiAdmin("/api/admin/cancelar"), { method: "POST", headers: cabAdmin(), body: JSON.stringify({ c: b.dataset.c, reembolsar: devolver }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || r.status);
+      msgRes("Reserva cancelada" + (d.reembolso > 0 ? " y señal devuelta (" + eur(d.reembolso) + ")" : "") + ". Pulsa «Cargar reservas» arriba para refrescar las noches.", true);
+      cargarReservas();
+    } catch (err) { msgRes("No se pudo cancelar: " + err.message, false); }
+  });
+});
