@@ -48,14 +48,15 @@ function cargarScript(u) {
 // Qué debe contener cada archivo para ser la versión última
 const REVISAR = {
   "js/precios.js": ["OFERTAS", "ANTICIPO_CORTO", "TEMPORADA_ALTA", "DESCUENTOS"],
-  "js/main.js": ["archivosQueFaltan", "calcularNormal", "precioOferta", "ultimoError"],
-  "js/config.js": ["JSONBIN_ID", "CABANAS", "TELEFONO_WA"],
+  "js/main.js": ["archivosQueFaltan", "calcularNormal", "precioOferta", "ultimoError", "api/crear"],
+  "js/config.js": ["JSONBIN_ID", "CABANAS", "TELEFONO_WA", "API_URL"],
   "js/medalla.js": ["data-oferta-precio", "OFERTAS"],
   "js/carrusel.js": ["car-pista"],
   "js/extras.js": ["BONOS", "data-anticipo-corto"],
   "js/cabana.js": ["PRECIOS"],
   "css/style.css": [".medalla", "position:sticky", ".car-pista", ".cabin{border:3px solid #8a5a2b}"],
-  "index.html": ["js/precios.js", "js/medalla.js", 'id="adu"', 'id="mascota"', "images/medalla.jpg"],
+  "index.html": ["js/precios.js", "js/medalla.js", 'id="adu"', 'id="mascota"', "images/medalla.jpg", 'id="aceptoCondiciones"'],
+  "condiciones-reserva.html": ["Condiciones de reserva"], "cancelar.html": ["api/cancelar"], "reserva-ok.html": ["api/reserva"], "js/admin.js": ["cargarReservas"],
 };
 
 // Cosas que NO debe tener un archivo (si las tiene, es una versión vieja)
@@ -117,6 +118,16 @@ window.addEventListener("error", e => { if (e.message) erroresJS.push(e.message 
       linea("ok", "Noches ocupadas guardadas: " + ids.reduce((s, i) => s + (reg[i] || []).length, 0));
     }
   } catch (e) { linea("mal", "No se pudo conectar con JSONBin: " + e.message); }
+
+  titulo("3b. Servidor de reservas y pagos");
+  try {
+    if (typeof API_URL === "undefined" || !API_URL) linea("aviso", "API_URL está vacío en config.js: de momento se reserva por WhatsApp.");
+    else {
+      const rs = await fetch(sinCache(API_URL.replace(/\/+$/, "") + "/"), { cache: "no-store" });
+      const dj = await rs.json();
+      linea(rs.ok && dj.ok ? "ok" : "mal", "El servidor responde: " + API_URL);
+    }
+  } catch (e) { linea("mal", "No se puede conectar con el servidor de reservas (" + e.message + ")"); }
 
   titulo("4. Caché del navegador");
   linea("aviso", "Si todo sale en verde pero la web falla, ábrela en una pestaña de incógnito: GitHub guarda los archivos unos 10 minutos.");
