@@ -44,6 +44,15 @@
 <div id="lista"></div>
 <button class="btn" id="btnLimpiar" type="button" style="background:#5d706a;margin-top:1rem">Borrar fechas ya pasadas</button>
 </div>
+<div class="panel" id="panelReservas">
+<h2 style="font-size:1.2rem">Reservas (pagos con Stripe)</h2>
+<label for="adminPass">Contraseña del servidor de reservas</label>
+<input type="password" id="adminPass" autocomplete="off">
+<button class="btn" id="btnReservas" type="button" style="margin-top:.8rem">Ver reservas</button>
+<label class="chk" for="verTodas"><input type="checkbox" id="verTodas"> Mostrar también pendientes y caducadas</label>
+<p id="msgReservas" role="status" style="margin:.6rem 0;font-weight:600"></p>
+<div id="listaReservas"></div>
+</div>
 </div></section></main>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
