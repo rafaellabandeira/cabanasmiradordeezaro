@@ -173,3 +173,14 @@ nav span a:hover,nav span a:focus-visible{background:#f08f1a}
 @media (prefers-reduced-motion:no-preference){.medalla{animation:latido 3.2s ease-in-out infinite}}
 @keyframes latido{0%,100%{transform:rotate(8deg) scale(1)}50%{transform:rotate(8deg) scale(1.06)}}
 @media (max-width:640px){.hero h1,.hero .wrap>p,.hero .crumbs{padding-right:7.6rem}}
+.rojo{color:#c62828;font-weight:700}
+.res-box{background:var(--card);border-radius:16px;padding:1.2rem;max-width:36rem;box-shadow:0 2px 14px rgba(10,40,48,.12);border:3px solid #8a5a2b}
+.res-box h2{font-size:1.3rem;margin:.2rem 0 .6rem}
+.res-box table{width:100%;border-collapse:collapse;margin:.4rem 0 .8rem}
+.res-box td{padding:.4rem .3rem;border-bottom:1px solid var(--line);vertical-align:top}
+.res-box td:first-child{color:var(--muted);width:42%}
+.res-box .btn{margin-top:.6rem}
+.aviso-ok{background:#e3f4e8;color:#14532d;border-radius:10px;padding:.8rem 1rem;margin:.6rem 0;font-weight:600}
+.aviso-mal{background:#fde7e7;color:#7f1d1d;border-radius:10px;padding:.8rem 1rem;margin:.6rem 0;font-weight:600}
+.rango .small{display:block;font-size:.85rem;color:var(--muted)}
+.rango{flex-wrap:wrap}
