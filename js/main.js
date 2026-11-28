@@ -369,22 +369,49 @@ function elegirCabana(id, oferta) {
   $("pasoDatos").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function reservar() {
+// Carpeta de la web actual (para volver desde Stripe): funciona igual en pruebas y en el dominio final
+const baseWeb = () => location.href.split("#")[0].split("?")[0].replace(/\/[^/]*$/, "");
+
+async function reservar() {
   const nombre = $("nombre").value.trim();
   const telefono = $("telefono").value.trim();
   const email = $("email").value.trim();
   if (!seleccion) { alert("Elige primero una cabaña."); return; }
   if (!nombre || !telefono) { alert("Completa tu nombre y teléfono para confirmar la reserva."); return; }
   if (!/\S+@\S+\.\S+/.test(email)) { alert("Introduce un email válido."); return; }
+  if ($("aceptoCondiciones") && !$("aceptoCondiciones").checked) { alert("Debes aceptar las condiciones de reserva y cancelación."); return; }
   if (!$("aceptoPrivacidad").checked) { alert("Debes aceptar la política de privacidad y el aviso legal."); return; }
   const s = seleccion;
-  const ocup = plural(s.adultos, "adulto", "adultos") + (s.ninos ? " y " + plural(s.ninos, "niño", "niños") : "");
-  const of = s.oferta ? ` Oferta: ${s.calc.nombre}.` : "";
-  const ma = s.mascota ? ` Con mascota (${s.mascota} €).` : "";
-  const pk = s.pack ? ` Pack elegido: ${s.pack.nombre} (${s.pack.precio} €, a pagar en destino).` : "";
-  const msg = `Hola, soy ${nombre} (${telefono}). Quiero reservar la ${s.cab.nombre} del ${formato(s.inicio)} al ${formato(s.fin)} para ${ocup}.${of}${ma} Total estancia: ${s.totalFinal} €. Señal: ${s.senal} €.${pk}`;
-  alert("El pago online todavía no está activo.\n\nTe abrimos WhatsApp para confirmar la reserva.");
-  window.open("https://wa.me/" + TELEFONO_WA + "?text=" + encodeURIComponent(msg), "_blank");
+
+  // Sin servidor configurado: se reserva por WhatsApp
+  if (typeof API_URL === "undefined" || !API_URL) {
+    const ocup = plural(s.adultos, "adulto", "adultos") + (s.ninos ? " y " + plural(s.ninos, "niño", "niños") : "");
+    const of = s.oferta ? ` Oferta: ${s.calc.nombre}.` : "";
+    const ma = s.mascota ? ` Con mascota (${s.mascota} €).` : "";
+    const pk = s.pack ? ` Pack elegido: ${s.pack.nombre} (${s.pack.precio} €, a pagar en destino).` : "";
+    const msg = `Hola, soy ${nombre} (${telefono}). Quiero reservar la ${s.cab.nombre} del ${formato(s.inicio)} al ${formato(s.fin)} para ${ocup}.${of}${ma} Total estancia: ${s.totalFinal} €. Señal: ${s.senal} €.${pk}`;
+    alert("El pago online todavía no está activo.\n\nTe abrimos WhatsApp para confirmar la reserva.");
+    window.open("https://wa.me/" + TELEFONO_WA + "?text=" + encodeURIComponent(msg), "_blank");
+    return;
+  }
+
+  // Con servidor: se crea el pago en Stripe y se redirige a pagar la señal
+  const boton = $("btnPagar"), textoBoton = boton.textContent;
+  boton.disabled = true; boton.textContent = "Un momento…";
+  try {
+    const r = await fetch(API_URL.replace(/\/+$/, "") + "/api/crear", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cabana: s.cab.id, entrada: fechaLocal(s.inicio), salida: fechaLocal(s.fin), adultos: s.adultos, ninos: s.ninos,
+        mascota: s.mascota > 0, oferta: s.oferta || "", pack: s.pack ? s.pack.id : "", nombre, telefono, email, acepto: true,
+        totalEsperado: s.totalFinal, base: baseWeb() })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.url) throw new Error(d.error || "No se ha podido iniciar el pago.");
+    window.location.href = d.url;
+  } catch (e) {
+    alert(e.message + "\n\nSi el problema continúa, escríbenos por WhatsApp al " + TELEFONO_TXT + ".");
+    boton.disabled = false; boton.textContent = textoBoton;
+  }
 }
 
 // ---------- PÁGINA ----------
@@ -465,6 +492,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     $("btnPagar").addEventListener("click", reservar);
+  });
+  seguro(() => {   // vuelta desde Stripe sin pagar
+    if (new URLSearchParams(location.search).get("pago") === "cancelado")
+      $("resultados").innerHTML = '<p class="vacio">El pago no se ha completado. No se ha hecho ningún cargo y tus fechas siguen disponibles.</p>';
   });
   seguro(pintarTextos);
   seguro(() => document.querySelectorAll(".js-wa").forEach(a => {
