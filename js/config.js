@@ -8,7 +8,7 @@ const JSONBIN_ID = "6aff6d97ac6210605a95e5f6";
 const BACKEND_URL = "https://api.jsonbin.io/v3/b/" + JSONBIN_ID + "/latest";
 // Dirección del servidor de reservas y pagos (Cloudflare Worker). Vacío = se reserva por WhatsApp.
 // Ejemplo: const API_URL = "https://reservas.tu-cuenta.workers.dev";
-const API_URL = "";
+const API_URL = "https://reservas-ezaro.rafabansko.workers.dev";
 const TELEFONO_WA = "34620419157";   // teléfono para los enlaces de WhatsApp
 const TELEFONO_TXT = "620 419 157";  // cómo se muestra en la web
 
