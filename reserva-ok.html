@@ -1,1 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu reserva | Cabañas Mirador de Ézaro</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17404a">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav aria-label="Principal"><b><a href="index.html" style="text-decoration:none;color:inherit">Cabañas Mirador de Ézaro</a></b><span><a href="index.html#cabanas-jacuzzi">Cabañas</a><a href="specialpack.html">Ofertas</a><a href="bono-regalo.html">Bono regalo</a><a href="index.html#contacto">Contacto</a></span></nav>
+<main><section><div class="wrap legal prose">
+<h1 id="titulo">Estamos confirmando tu reserva…</h1>
+<div id="estado"><p>Un momento, estamos comprobando tu pago.</p></div>
+</div></section></main>
+<footer>
+<p><a href="aviso-legal.html">Aviso legal</a> | <a href="privacidad.html">Política de privacidad</a> | <a href="cookies.html">Política de cookies</a> | <a href="condiciones-reserva.html">Condiciones de reserva</a></p>
+<p>© 2026 cabanasmiradordeezaro.es · O Fieiro, Mazaricos (A Coruña)</p>
+</footer>
+<script src="js/config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search), COD = q.get("c"), TOK = q.get("t");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fechaLarga = iso => { const p = iso.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+const euros = n => (Math.round(n * 100) / 100).toString().replace(".", ",") + " €";
+const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
+const api = ruta => API_URL.replace(/\/+$/, "") + ruta;
+function tablaReserva(d) {
+  const ocup = plural(d.adultos, "adulto", "adultos") + (d.ninos ? " y " + plural(d.ninos, "niño", "niños") : "");
+  const filas = [["Código", "<strong>" + esc(d.codigo) + "</strong>"], ["Cabaña", esc(d.cabana.replace(/^Cabaña /, ""))],
+    ["Entrada", fechaLarga(d.entrada) + ", desde las 16:00"], ["Salida", fechaLarga(d.salida) + ", antes de las 12:00 (" + plural(d.noches, "noche", "noches") + ")"], ["Ocupación", ocup]];
+  if (d.oferta) filas.push(["Oferta", esc(d.oferta)]);
+  if (d.pack) filas.push(["Pack", esc(d.pack) + " (" + euros(d.packPrecio) + ", se paga en destino)"]);
+  if (d.mascota) filas.push(["Mascota", euros(d.mascota)]);
+  filas.push(["Total de la estancia", euros(d.totalEstancia)], ["Señal pagada", "<strong>" + euros(d.senal) + "</strong>"],
+    ["Pendiente de pagar en destino", '<span class="rojo">' + euros(d.resto) + "</span>"]);
+  return "<table>" + filas.map(f => "<tr><td>" + f[0] + "</td><td>" + f[1] + "</td></tr>").join("") + "</table>";
+}
+
+async function cargar(intento) {
+  if (!API_URL || !COD || !TOK) { $("titulo").textContent = "Reserva"; $("estado").innerHTML = '<p class="aviso-mal">No encontramos esta reserva. Si acabas de pagar, revisa tu correo: ahí está la confirmación.</p>'; return; }
+  try {
+    const r = await fetch(api("/api/reserva?c=" + encodeURIComponent(COD) + "&t=" + encodeURIComponent(TOK)));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "error");
+    if (d.estado === "confirmada") {
+      $("titulo").textContent = "¡Reserva confirmada!";
+      $("estado").innerHTML = '<div class="aviso-ok">Hemos recibido tu pago. Te hemos enviado un correo con todos los datos.</div><div class="res-box">' + tablaReserva(d) +
+        "<p>Puedes cancelar gratis hasta el <strong>" + fechaLarga(d.limiteCancelacion) + '</strong>, con devolución automática de la señal.</p>' +
+        '<a class="btn" href="cancelar.html?c=' + encodeURIComponent(COD) + "&t=" + encodeURIComponent(TOK) + '">Cancelar mi reserva</a></div>';
+    } else if (d.estado === "conflicto") {
+      $("titulo").textContent = "No hemos podido confirmar tu reserva";
+      $("estado").innerHTML = '<p class="aviso-mal">Mientras pagabas, esas fechas fueron reservadas por otra persona. Te hemos devuelto la señal automáticamente. Puedes elegir otras fechas en la web.</p>';
+    } else if (d.estado === "pendiente" && intento < 20) {
+      setTimeout(() => cargar(intento + 1), 3000);
+    } else if (d.estado === "pendiente") {
+      $("titulo").textContent = "Estamos procesando tu pago";
+      $("estado").innerHTML = '<p>Tu pago se está procesando. En unos minutos recibirás el correo de confirmación. Si no llega, escríbenos por WhatsApp.</p>';
+    } else {
+      $("titulo").textContent = "Reserva " + d.estado;
+      $("estado").innerHTML = '<p>Esta reserva está en estado «' + esc(d.estado) + '».</p>';
+    }
+  } catch (e) { $("estado").innerHTML = '<p class="aviso-mal">No hemos podido consultar la reserva ahora mismo. Revisa tu correo: ahí tienes la confirmación.</p>'; }
+}
+cargar(0);
+</script>
+</body>
+</html>
 
