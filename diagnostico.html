@@ -79,7 +79,7 @@ window.addEventListener("error", e => { if (e.message) erroresJS.push(e.message 
       const faltan = claves.filter(c => !r.txt.includes(c));
       const sobran = (PROHIBIDO[archivo] || []).filter(c => r.txt.includes(c));
       if (sobran.length) linea("mal", archivo + ": es la versión ANTIGUA (todavía lleva «" + sobran[0] + "», que ahora está en precios.js y choca). Hay que volver a subir la última.");
-      else if (faltan.length) linea("mal", archivo + ": es una versión ANTIGUA (le falta «" + faltan[0] + "»). Hay que volver a subir la última.");
+      else if (faltan.length) linea("mal", archivo + ": no es la versión última (le falta «" + faltan[0] + "»). Empieza por: «" + r.txt.trim().slice(0, 80).replace(/\s+/g, " ") + "…» (" + Math.round(r.txt.length / 102.4) / 10 + " KB). Hay que volver a subir la última.");
       else linea("ok", archivo + ": versión correcta (" + Math.round(r.txt.length / 1024 * 10) / 10 + " KB)");
     } catch (e) { linea("mal", archivo + ": no se pudo leer (" + e.message + ")"); }
   }
