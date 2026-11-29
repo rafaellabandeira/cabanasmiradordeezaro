@@ -1,1 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cancelar reserva | Cabañas Mirador de Ézaro</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17404a">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav aria-label="Principal"><b><a href="index.html" style="text-decoration:none;color:inherit">Cabañas Mirador de Ézaro</a></b><span><a href="index.html#cabanas-jacuzzi">Cabañas</a><a href="specialpack.html">Ofertas</a><a href="bono-regalo.html">Bono regalo</a><a href="index.html#contacto">Contacto</a></span></nav>
+<main><section><div class="wrap legal prose">
+<h1 id="titulo">Cancelar mi reserva</h1>
+<div id="estado"><p>Cargando tu reserva…</p></div>
+</div></section></main>
+<footer>
+<p><a href="aviso-legal.html">Aviso legal</a> | <a href="privacidad.html">Política de privacidad</a> | <a href="cookies.html">Política de cookies</a> | <a href="condiciones-reserva.html">Condiciones de reserva</a></p>
+<p>© 2026 cabanasmiradordeezaro.es · O Fieiro, Mazaricos (A Coruña)</p>
+</footer>
+<script src="js/config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search), COD = q.get("c"), TOK = q.get("t");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fechaLarga = iso => { const p = iso.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+const euros = n => (Math.round(n * 100) / 100).toString().replace(".", ",") + " €";
+const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
+const api = ruta => API_URL.replace(/\/+$/, "") + ruta;
+function tablaReserva(d) {
+  const ocup = plural(d.adultos, "adulto", "adultos") + (d.ninos ? " y " + plural(d.ninos, "niño", "niños") : "");
+  const filas = [["Código", "<strong>" + esc(d.codigo) + "</strong>"], ["Cabaña", esc(d.cabana.replace(/^Cabaña /, ""))],
+    ["Entrada", fechaLarga(d.entrada) + ", desde las 16:00"], ["Salida", fechaLarga(d.salida) + ", antes de las 12:00 (" + plural(d.noches, "noche", "noches") + ")"], ["Ocupación", ocup]];
+  if (d.oferta) filas.push(["Oferta", esc(d.oferta)]);
+  if (d.pack) filas.push(["Pack", esc(d.pack) + " (" + euros(d.packPrecio) + ", se paga en destino)"]);
+  if (d.mascota) filas.push(["Mascota", euros(d.mascota)]);
+  filas.push(["Total de la estancia", euros(d.totalEstancia)], ["Señal pagada", "<strong>" + euros(d.senal) + "</strong>"],
+    ["Pendiente de pagar en destino", '<span class="rojo">' + euros(d.resto) + "</span>"]);
+  return "<table>" + filas.map(f => "<tr><td>" + f[0] + "</td><td>" + f[1] + "</td></tr>").join("") + "</table>";
+}
+
+async function ver() {
+  if (!API_URL || !COD || !TOK) { $("estado").innerHTML = '<p class="aviso-mal">Enlace no válido. Usa el botón «Cancelar mi reserva» de tu correo de confirmación.</p>'; return; }
+  try {
+    const r = await fetch(api("/api/cancelar"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ c: COD, t: TOK }) });
+    const d = await r.json();
+    if (r.status === 409) { $("estado").innerHTML = '<p class="aviso-mal">Esta reserva ya no se puede cancelar (estado: ' + esc(d.estado || "cancelada") + ').</p>'; return; }
+    if (!r.ok) throw new Error(d.error || "error");
+    const aviso = d.reembolsable
+      ? '<p class="aviso-ok">Al cancelar ahora te devolvemos <strong>' + euros(d.importe) + "</strong> a tu tarjeta (cancelación gratuita hasta el " + fechaLarga(d.limite) + ").</p>"
+      : '<p class="aviso-mal">El plazo de cancelación gratuita terminó el ' + fechaLarga(d.limite) + ". Si cancelas, <strong>no corresponde devolución</strong> de la señal.</p>";
+    $("estado").innerHTML = '<div class="res-box">' + tablaReserva(d.reserva) + aviso + '<button class="btn" id="btnCancelar" type="button">Cancelar mi reserva</button></div>';
+    $("btnCancelar").addEventListener("click", async () => {
+      if (!confirm("¿Seguro que quieres cancelar la reserva " + COD + "? Esta acción no se puede deshacer.")) return;
+      $("btnCancelar").disabled = true; $("btnCancelar").textContent = "Cancelando…";
+      try {
+        const r2 = await fetch(api("/api/cancelar"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ c: COD, t: TOK, confirmar: true }) });
+        const d2 = await r2.json();
+        if (!r2.ok) throw new Error(d2.error || "error");
+        $("titulo").textContent = "Reserva cancelada";
+        $("estado").innerHTML = '<p class="aviso-ok">Tu reserva ha sido cancelada.' + (d2.reembolso > 0 ? " Te hemos devuelto " + euros(d2.reembolso) + ": llegará en unos días laborables, según tu banco." : " No corresponde devolución de la señal.") + " Te hemos enviado un correo con los datos.</p>";
+      } catch (e) { $("btnCancelar").disabled = false; $("btnCancelar").textContent = "Cancelar mi reserva"; alert("No hemos podido cancelar ahora. Inténtalo de nuevo o escríbenos por WhatsApp."); }
+    });
+  } catch (e) { $("estado").innerHTML = '<p class="aviso-mal">No hemos podido cargar la reserva. Inténtalo de nuevo en unos minutos.</p>'; }
+}
+ver();
+</script>
+</body>
+</html>
 
