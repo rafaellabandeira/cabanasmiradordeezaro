@@ -45,7 +45,7 @@ async function cargar(intento) {
   try {
     const r = await fetch(api("/api/reserva?c=" + encodeURIComponent(COD) + "&t=" + encodeURIComponent(TOK)));
     const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "error");
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + (d.detalle || d.error || "error"));
     if (d.estado === "confirmada") {
       $("titulo").textContent = "¡Reserva confirmada!";
       $("estado").innerHTML = '<div class="aviso-ok">Hemos recibido tu pago. Te hemos enviado un correo con todos los datos.</div><div class="res-box">' + tablaReserva(d) +
@@ -58,12 +58,12 @@ async function cargar(intento) {
       setTimeout(() => cargar(intento + 1), 3000);
     } else if (d.estado === "pendiente" || d.estado === "procesando") {
       $("titulo").textContent = "Estamos procesando tu pago";
-      $("estado").innerHTML = '<p>Tu pago se está procesando. En unos minutos recibirás el correo de confirmación. Si no llega, escríbenos por WhatsApp.</p>';
+      $("estado").innerHTML = '<p>Tu pago se está procesando. En unos minutos recibirás el correo de confirmación. Si no llega, escríbenos por WhatsApp.</p>' + (d.motivo ? '<p style="font-size:.8rem;color:#777">Detalle técnico: ' + esc(d.motivo) + '</p>' : '');
     } else {
       $("titulo").textContent = "Reserva " + d.estado;
       $("estado").innerHTML = '<p>Esta reserva está en estado «' + esc(d.estado) + '».</p>';
     }
-  } catch (e) { $("estado").innerHTML = '<p class="aviso-mal">No hemos podido consultar la reserva ahora mismo. Revisa tu correo: ahí tienes la confirmación.</p>'; }
+  } catch (e) { $("estado").innerHTML = '<p class="aviso-mal">No hemos podido consultar la reserva ahora mismo. Revisa tu correo: ahí tienes la confirmación.</p><p style="font-size:.8rem;color:#777">Detalle técnico: ' + esc(e.message) + '</p>'; }
 }
 cargar(0);
 </script>
