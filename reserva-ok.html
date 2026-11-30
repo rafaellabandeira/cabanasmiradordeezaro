@@ -54,9 +54,9 @@ async function cargar(intento) {
     } else if (d.estado === "conflicto") {
       $("titulo").textContent = "No hemos podido confirmar tu reserva";
       $("estado").innerHTML = '<p class="aviso-mal">Mientras pagabas, esas fechas fueron reservadas por otra persona. Te hemos devuelto la señal automáticamente. Puedes elegir otras fechas en la web.</p>';
-    } else if (d.estado === "pendiente" && intento < 20) {
+    } else if ((d.estado === "pendiente" || d.estado === "procesando") && intento < 20) {
       setTimeout(() => cargar(intento + 1), 3000);
-    } else if (d.estado === "pendiente") {
+    } else if (d.estado === "pendiente" || d.estado === "procesando") {
       $("titulo").textContent = "Estamos procesando tu pago";
       $("estado").innerHTML = '<p>Tu pago se está procesando. En unos minutos recibirás el correo de confirmación. Si no llega, escríbenos por WhatsApp.</p>';
     } else {
@@ -69,4 +69,3 @@ cargar(0);
 </script>
 </body>
 </html>
-
