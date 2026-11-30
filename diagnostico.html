@@ -137,7 +137,9 @@ window.addEventListener("error", e => { if (e.message) erroresJS.push(e.message 
           items.forEach(([k, t]) => linea(e[k] ? "ok" : "mal", t));
           linea(e.stripe_modo === "prueba" ? "ok" : "aviso", "Stripe en modo: " + e.stripe_modo + (e.stripe_modo === "prueba" ? " (tarjetas de mentira)" : ""));
           const w = e.ultimo_webhook;
-          if (!w) linea("aviso", "Todavía no ha llegado ningún aviso de Stripe. Haz una reserva de prueba y vuelve a abrir esta página.");
+          const v = e.ultima_verificacion;
+          if (v) linea(v.resultado === "ok" ? "ok" : "mal", "Comprobación al volver a la web (" + new Date(v.fecha).toLocaleString("es-ES") + "): " + v.detalle);
+          if (!w) linea("aviso", "Todavía no ha llegado ningún aviso (webhook) de Stripe. Si ya hiciste una reserva de prueba, el aviso no está llegando: revisa el webhook en Stripe.");
           else linea(w.resultado === "ok" ? "ok" : "mal", "Último aviso de Stripe (" + new Date(w.fecha).toLocaleString("es-ES") + "): " + (w.tipo || "—") + " → " + w.resultado + (w.detalle ? ". " + w.detalle : ""));
           linea(e.webhook_secret ? "ok" : "aviso", e.webhook_secret ? "Aviso de pagos de Stripe (STRIPE_WEBHOOK_SECRET) puesto" : "Falta STRIPE_WEBHOOK_SECRET: se añade después de registrar el aviso en Stripe");
         }
