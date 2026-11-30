@@ -43,7 +43,8 @@ function tablaReserva(d) {
 async function cargar(intento) {
   if (!API_URL || !COD || !TOK) { $("titulo").textContent = "Reserva"; $("estado").innerHTML = '<p class="aviso-mal">No encontramos esta reserva. Si acabas de pagar, revisa tu correo: ahí está la confirmación.</p>'; return; }
   try {
-    const r = await fetch(api("/api/reserva?c=" + encodeURIComponent(COD) + "&t=" + encodeURIComponent(TOK)));
+    $("estado").innerHTML = "<p>Un momento, estamos comprobando tu pago… (intento " + (intento + 1) + " de 20, v3)</p>";
+    const r = await fetch(api("/api/reserva?c=" + encodeURIComponent(COD) + "&t=" + encodeURIComponent(TOK)), { signal: AbortSignal.timeout(25000) });
     const d = await r.json();
     if (!r.ok) throw new Error("HTTP " + r.status + ": " + (d.detalle || d.error || "error"));
     if (d.estado === "confirmada") {
