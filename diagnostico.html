@@ -83,7 +83,7 @@ window.addEventListener("error", e => { if (e.message) erroresJS.push(e.message 
       else linea("ok", archivo + ": versión correcta (" + Math.round(r.txt.length / 1024 * 10) / 10 + " KB)");
     } catch (e) { linea("mal", archivo + ": no se pudo leer (" + e.message + ")"); }
   }
-  for (const f of ["images/medalla.jpg", "images/cabana-noa-interior-jacuzzi-dormitorio.webp", "images/cabana-monica-dormitorio-ventanal-bosque.jpg"]) {
+  for (const f of ["images/medalla.jpg", "images/cabanas-jacuzzi-ezaro-galicia-dormitorio-sofa-azul-jacuzzi.webp", "images/cabanas-jacuzzi-ezaro-galicia-dormitorio-cisnes-ventanal-bosque.jpg"]) {
     try { const r = await fetch(sinCache(f), { cache: "no-store" }); linea(r.ok ? "ok" : "aviso", f + (r.ok ? ": está" : ": no está (error " + r.status + ")")); }
     catch (e) { linea("aviso", f + ": no se pudo comprobar"); }
   }
