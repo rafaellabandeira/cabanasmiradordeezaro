@@ -497,6 +497,29 @@ document.addEventListener("DOMContentLoaded", () => {
     if (new URLSearchParams(location.search).get("pago") === "cancelado")
       $("resultados").innerHTML = '<p class="vacio">El pago no se ha completado. No se ha hecho ningún cargo y tus fechas siguen disponibles.</p>';
   });
+  seguro(() => {   // recordar fechas y huéspedes al ir a ver una cabaña y volver
+    const ids = ["ent", "sal", "adu", "nin", "mascota", "soloJacuzzi"];
+    const hoy = fechaLocal(new Date());
+    try {
+      const g = JSON.parse(sessionStorage.getItem("ezaro_busqueda") || "null");
+      if (g && g.ent && g.ent >= hoy) {
+        $("ent").value = g.ent;
+        if (g.sal && g.sal > g.ent) { $("sal").value = g.sal; $("sal").min = fechaLocal(sumarDias(aFecha(g.ent), 1)); }
+        if (g.adu) $("adu").value = g.adu;
+        if (g.nin) $("nin").value = g.nin;
+        $("mascota").checked = !!g.mascota;
+        $("soloJacuzzi").checked = !!g.soloJacuzzi;
+      }
+    } catch (e) {}
+    const guardar = () => {
+      try {
+        sessionStorage.setItem("ezaro_busqueda", JSON.stringify({
+          ent: $("ent").value, sal: $("sal").value, adu: $("adu").value, nin: $("nin").value,
+          mascota: $("mascota").checked, soloJacuzzi: $("soloJacuzzi").checked }));
+      } catch (e) {}
+    };
+    ids.forEach(id => $(id).addEventListener("change", guardar));
+  });
   seguro(pintarTextos);
   seguro(() => document.querySelectorAll(".js-wa").forEach(a => {
     a.href = "https://wa.me/" + TELEFONO_WA + "?text=" + encodeURIComponent("Hola, quiero información sobre las cabañas.");
