@@ -26,15 +26,20 @@
 <link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>.hero{position:relative;isolation:isolate;overflow-x:clip}
+.hero-foto{position:relative;padding:.6rem 0 .8rem}
+.hero-foto::before{content:"";position:absolute;top:-2.2rem;bottom:-2.4rem;left:50%;width:100vw;margin-left:-50vw;z-index:-1;background:linear-gradient(90deg,#0e2a30 0%,#0e2a30 52%,rgba(14,42,48,.55) 70%,rgba(14,42,48,.08) 100%),url('images/cabana-elevada-ezaro-galicia-entre-robles-escalera.webp') right center/auto 100% no-repeat,#0e2a30}
+@media (min-width:641px){.hero-foto h1,.hero-foto>p:not(.crumbs){max-width:34rem}}
+@media (max-width:640px){.hero-foto::before{background:linear-gradient(rgba(10,30,36,.38),rgba(10,30,36,.68)),url('images/cabana-elevada-ezaro-galicia-entre-robles-escalera.webp') center/cover no-repeat}}</style>
 </head>
 <body>
 <nav aria-label="Principal"><b><a href="index.html" style="text-decoration:none;color:inherit">Cabañas Mirador de Ézaro</a></b><span><a href="index.html#cabanas-jacuzzi">Cabañas</a><a href="specialpack.html">Ofertas</a><a href="bono-regalo.html">Bono regalo</a><a href="#contacto">Contacto</a></span></nav>
 <a class="medalla" href="escapada-romantica.html" aria-label="Reserva ya la escapada romántica con cena picoteo"><span class="m-txt"><small>Reserva ya</small><small>Escapada romántica con cena picoteo</small><b data-oferta-precio="romantica"></b></span><img src="images/medalla.jpg" alt="" onerror="this.remove()"></a>
-<header class="hero"><div class="wrap">
+<header class="hero"><div class="wrap"><div class="hero-foto">
 <p class="crumbs"><a href="index.html">Cabañas Mirador de Ézaro</a> › <a href="specialpack.html">Packs y ofertas</a> › Pack familiar</p>
 <h1>Cabaña en los árboles con jacuzzi para familias, cerca de la cascada de Ézaro</h1>
 <p>Dos noches de aventura en familia en una cabaña entre las ramas, con jacuzzi, para 2 adultos y 1 o 2 niños.</p>
-</div></header>
+</div></div></header>
 <main>
 <section aria-labelledby="h-o"><div class="wrap prose">
 <h2 id="h-o">Una escapada para recordar</h2>
