@@ -28,16 +28,26 @@
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>.hero{position:relative;isolation:isolate;overflow-x:clip}
+.hero-foto{position:relative;padding:.6rem 0 .8rem}
+.hero-foto::before{content:"";position:absolute;top:-2.2rem;bottom:-2.4rem;left:50%;width:100vw;margin-left:-50vw;z-index:-1;background:linear-gradient(90deg,#0e2a30 0%,#0e2a30 50%,rgba(14,42,48,.5) 68%,rgba(14,42,48,0) 100%),url('images/playa-carnota-galicia-vista-costa-da-morte.webp') right center/auto 100% no-repeat,#0e2a30}
+@media (min-width:641px){.hero{padding:1.4rem 0 1.5rem}.hero-foto h1,.hero-foto>p:not(.crumbs){max-width:34rem}.hero-foto h1{font-size:clamp(1.7rem,3vw,2.2rem);line-height:1.2}.hero-foto>p:not(.crumbs){font-size:.95rem}}
+@media (max-width:640px){.hero .wrap>p:not(.crumbs),.hero-foto>p:not(.crumbs){padding-right:0}.hero{padding:.9rem 0 1rem}.hero-foto::before{background:linear-gradient(rgba(10,30,36,.30),rgba(10,30,36,.62)),url('images/playa-carnota-galicia-vista-costa-da-morte.webp') center/cover no-repeat}.hero-foto h1{font-size:1.5rem;line-height:1.2;margin:.3rem 0}.hero-foto>p:not(.crumbs){font-size:.92rem;line-height:1.45;margin:.4rem 0 .6rem}.hero-foto .crumbs{font-size:.78rem;margin:0}}</style>
 </head>
 <body>
 <nav aria-label="Principal"><b><a href="index.html" style="text-decoration:none;color:inherit">Cabañas Mirador de Ézaro</a></b><span><a href="index.html#cabanas-jacuzzi">Cabañas</a><a href="specialpack.html">Ofertas</a><a href="bono-regalo.html">Bono regalo</a><a href="#contacto">Contacto</a></span></nav>
 <a class="medalla" href="escapada-romantica.html" aria-label="Reserva ya la escapada romántica con cena picoteo"><span class="m-txt"><small>Reserva ya</small><small>Escapada romántica con cena picoteo</small><b data-oferta-precio="romantica"></b></span><img src="images/medalla.jpg" alt="" onerror="this.remove()"></a>
-<header class="hero"><div class="wrap">
+<header class="hero"><div class="wrap"><div class="hero-foto">
 <p class="crumbs"><a href="index.html">Cabañas Mirador de Ézaro</a> › Qué ver cerca</p>
 <h1>Qué ver y hacer cerca de O Ézaro y la playa de Carnota</h1>
 <p>Las cabañas están en O Fieiro (Mazaricos), en plena Costa da Morte: el mirador, la cascada del Ézaro y la playa de Carnota quedan a pocos minutos en coche.</p>
 <a class="btn" href="index.html">Ver disponibilidad y reservar</a>
-</div></header>
+</div></div></header>
 <main>
 <section aria-labelledby="h-dist"><div class="wrap">
 <h2 id="h-dist">Distancias desde las cabañas</h2>
@@ -103,4 +113,3 @@
 <script src="js/cabana.js"></script>
 </body>
 </html>
-
