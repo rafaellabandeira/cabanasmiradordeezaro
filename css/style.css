@@ -210,3 +210,7 @@ section[aria-label="Desayuno y recepción"]+section{padding-top:1.2rem}
 .itin-dia li{margin:.55rem 0;line-height:1.5}
 .itin-cta{background:var(--soft);border-radius:16px;padding:1rem 1.1rem}
 .itin-cta p{margin:.3rem 0}
+.opin-link{padding:1.2rem 0}
+.opin-link .caja{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem;text-align:center;max-width:34rem;margin:0 auto}
+.opin-link .est{color:var(--deep);letter-spacing:.2em;font-size:1.2rem}
+.opin-link p{margin:.4rem 0 .8rem}
