@@ -201,3 +201,12 @@ nav span a:hover,nav span a:focus-visible{background:#f08f1a}
 section[aria-label="Desayuno y recepción"]{padding:1rem 0 0}
 section[aria-label="Desayuno y recepción"] .duo{margin:0}
 section[aria-label="Desayuno y recepción"]+section{padding-top:1.2rem}
+
+.itin-dias{display:grid;gap:1rem;margin:1.2rem 0}
+@media(min-width:760px){.itin-dias{grid-template-columns:1fr 1fr}}
+.itin-dia{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem}
+.itin-dia h3{color:var(--deep);font-size:1.1rem;margin:0 0 .6rem}
+.itin-dia ul{margin:0;padding-left:1.1rem}
+.itin-dia li{margin:.55rem 0;line-height:1.5}
+.itin-cta{background:var(--soft);border-radius:16px;padding:1rem 1.1rem}
+.itin-cta p{margin:.3rem 0}
