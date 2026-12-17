@@ -1,12 +1,10 @@
-// Panel de administración: lee y guarda las noches ocupadas en JSONBin (usa config.js)
+// Panel de administración: lee y guarda las noches ocupadas en el servidor de reservas (usa config.js)
 const $ = id => document.getElementById(id);
-const URL_BIN = "https://api.jsonbin.io/v3/b/" + JSONBIN_ID;
+const URL_DISP = () => API_URL.replace(/\/+$/, "") + "/api/admin/disponibilidad";
 let datos = null;
 
 function cabeceras() {
-  const h = { "Content-Type": "application/json" };
-  h[$("tipo").value === "master" ? "X-Master-Key" : "X-Access-Key"] = $("clave").value.trim();
-  return h;
+  return { "Content-Type": "application/json", "X-Admin-Password": $("clave").value.trim() };
 }
 function msg(t, ok) { $("msg").textContent = t; $("msg").className = ok ? "ok" : "err"; }
 const aFecha = iso => { const p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
@@ -21,30 +19,30 @@ function noches(e, s) {
 }
 
 async function cargar() {
-  if (!$("clave").value.trim()) { msg("Pega tu clave de JSONBin.", false); return; }
+  if (!$("clave").value.trim()) { msg("Escribe la contraseña del servidor de reservas.", false); return; }
   try {
-    const res = await fetch(URL_BIN + "/latest", { headers: cabeceras() });
-    if (res.status === 401 || res.status === 403) { msg("Clave no válida o sin permisos.", false); return; }
+    const res = await fetch(URL_DISP(), { headers: cabeceras() });
+    if (res.status === 401 || res.status === 403) { msg("Contraseña incorrecta.", false); return; }
     if (!res.ok) throw new Error(res.status);
     const j = await res.json();
     datos = j.record || j;
     for (const c of CABANAS) if (!Array.isArray(datos[c.id])) datos[c.id] = [];
-    try { localStorage.setItem("ezaro_bin_key", $("clave").value.trim()); localStorage.setItem("ezaro_bin_tipo", $("tipo").value); } catch (e) {}
+    try { localStorage.setItem("ezaro_admin_pass", $("clave").value.trim()); } catch (e) {}
     $("editor").style.display = "block";
     msg("Reservas cargadas.", true);
     pintar();
-  } catch (e) { console.error(e); msg("No se pudieron cargar las reservas. Revisa el ID del bin en config.js.", false); }
+  } catch (e) { console.error(e); msg("No se pudieron cargar las noches. Revisa la contraseña y la conexión.", false); }
 }
 
 const clonar = o => JSON.parse(JSON.stringify(o));
 
-// Guarda en JSONBin. Si falla, deshace el cambio y muestra el motivo.
+// Guarda en el servidor. Si falla, deshace el cambio y muestra el motivo.
 async function guardar(texto, anterior) {
   try {
-    const res = await fetch(URL_BIN, { method: "PUT", headers: cabeceras(), body: JSON.stringify(datos) });
+    const res = await fetch(URL_DISP(), { method: "PUT", headers: cabeceras(), body: JSON.stringify(datos) });
     if (!res.ok) {
       let motivo = "";
-      try { motivo = (await res.json()).message || ""; } catch (e) {}
+      try { motivo = (await res.json()).error || ""; } catch (e) {}
       throw new Error("error " + res.status + (motivo ? ": " + motivo : ""));
     }
     try { sessionStorage.removeItem("ezaro_reservas"); } catch (e) {}
@@ -84,7 +82,7 @@ function cambiar(accion) {
 
 document.addEventListener("DOMContentLoaded", () => {
   CABANAS.forEach(c => $("cab").insertAdjacentHTML("beforeend", `<option value="${c.id}">${c.nombre}</option>`));
-  try { $("clave").value = localStorage.getItem("ezaro_bin_key") || ""; $("tipo").value = localStorage.getItem("ezaro_bin_tipo") || "master"; } catch (e) {}
+  try { $("clave").value = localStorage.getItem("ezaro_admin_pass") || ""; } catch (e) {}
   $("btnCargar").addEventListener("click", cargar);
   $("cab").addEventListener("change", pintar);
   $("btnBloq").addEventListener("click", () => cambiar("bloq"));
