@@ -11,6 +11,11 @@
 .rango{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-bottom:1px solid var(--line);padding:.5rem 0}
 .rango button{background:none;border:1.5px solid var(--line);border-radius:8px;padding:.3rem .7rem;color:var(--ink);cursor:pointer;font:inherit}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.dos .btn{margin-top:.8rem}</style>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <nav><b>Panel de reservas</b><span><a href="index.html">Ver la web</a></span></nav>
@@ -19,10 +24,8 @@
 <p class="intro">Aquí marcas las noches ocupadas de cada cabaña. La web las muestra como no disponibles.</p>
 
 <div class="panel">
-<h2 style="font-size:1.2rem">1. Clave de JSONBin</h2>
-<label for="tipo">Tipo de clave</label>
-<select id="tipo"><option value="master">Master Key</option><option value="access">Access Key</option></select>
-<label for="clave">Clave (se guarda solo en este dispositivo)</label>
+<h2 style="font-size:1.2rem">1. Contraseña</h2>
+<label for="clave">Contraseña del servidor de reservas (se guarda solo en este dispositivo)</label>
 <input type="password" id="clave" autocomplete="off">
 <button class="btn" id="btnCargar" type="button" style="margin-top:.8rem">Cargar reservas</button>
 </div>
