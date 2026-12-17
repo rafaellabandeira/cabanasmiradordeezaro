@@ -214,3 +214,7 @@ section[aria-label="Desayuno y recepción"]+section{padding-top:1.2rem}
 .opin-link .caja{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem;text-align:center;max-width:34rem;margin:0 auto}
 .opin-link .est{color:var(--deep);letter-spacing:.2em;font-size:1.2rem}
 .opin-link p{margin:.4rem 0 .8rem}
+.buscador .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.buscador .row>div{min-width:0}
+.buscador input[type=date]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block;min-height:3.1rem}
+@media(max-width:420px){.buscador input[type=date]{font-size:.9rem;padding:.7rem .45rem}}
