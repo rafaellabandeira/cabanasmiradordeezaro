@@ -20,21 +20,21 @@ const ALTA_RECARGO_SIN_JACUZZI = 20;   // cabañas sin jacuzzi
 // CABAÑAS CON JACUZZI: precio para 2 personas.
 //   habitual = viernes, sábados, festivos y vísperas · semana = domingo a jueves
 //   nino1 / nino2 = suplemento por noche del 1.er y 2.º niño (de 2 a 13 años)
-//   nochevieja = precio de esa noche (incluye uvas, cava premium y dulces)
+//   nochevieja = precio de esa noche (igual que un sábado normal)
 // CABAÑAS SIN JACUZZI: precio para 4 personas (ver SIN_JACUZZI más abajo).
 const PRECIOS = {
-  monica:  { habitual: 170, semana: 160, nochevieja: 250, nino1: 15, nino2: 10 },   // Cabaña Mónica
-  ainhoa:  { habitual: 180, semana: 160, nochevieja: 270, nino1: 15, nino2: 10 },   // Cabaña Ainhoa
-  raquel:  { habitual: 180, semana: 160, nochevieja: 270, nino1: 15, nino2: 10 },   // Cabaña Raquel
-  hugo:    { habitual: 180, semana: 160, nochevieja: 270, nino1: 15, nino2: 10 },   // Cabaña Hugo
-  noa:     { habitual: 190, semana: 160, nochevieja: 280, nino1: 15, nino2: 10 },   // Cabaña Noa
-  andrea:  { habitual: 190, semana: 160, nochevieja: 280, nino1: 15, nino2: 10 },   // Cabaña Andrea
-  paula:   { habitual: 190, semana: 160, nochevieja: 280, nino1: 15, nino2: 10 },   // Cabaña Paula
-  albores: { habitual: 170, semana: 160, nochevieja: 250, nino1: 15, nino2: 0 },    // Cabaña Alborés (2.º niño gratis)
-  amoa:    { habitual: 150, semana: 150, nochevieja: 190 },                          // Cabaña A Moa
-  opindo:  { habitual: 150, semana: 150, nochevieja: 190 },                          // Cabaña O Pindo
-  xallas:  { habitual: 150, semana: 150, nochevieja: 190 },                          // Cabaña Xallas
-  aruna:   { habitual: 150, semana: 150, nochevieja: 190 },                          // Cabaña A Ruña
+  monica:  { habitual: 170, semana: 160, nochevieja: 170, nino1: 15, nino2: 10 },   // Cabaña Mónica
+  ainhoa:  { habitual: 180, semana: 160, nochevieja: 180, nino1: 15, nino2: 10 },   // Cabaña Ainhoa
+  raquel:  { habitual: 180, semana: 160, nochevieja: 180, nino1: 15, nino2: 10 },   // Cabaña Raquel
+  hugo:    { habitual: 180, semana: 160, nochevieja: 180, nino1: 15, nino2: 10 },   // Cabaña Hugo
+  noa:     { habitual: 190, semana: 160, nochevieja: 190, nino1: 15, nino2: 10 },   // Cabaña Noa
+  andrea:  { habitual: 190, semana: 160, nochevieja: 190, nino1: 15, nino2: 10 },   // Cabaña Andrea
+  paula:   { habitual: 190, semana: 160, nochevieja: 190, nino1: 15, nino2: 10 },   // Cabaña Paula
+  albores: { habitual: 170, semana: 160, nochevieja: 170, nino1: 15, nino2: 0 },    // Cabaña Alborés (2.º niño gratis)
+  amoa:    { habitual: 150, semana: 150, nochevieja: 150 },                          // Cabaña A Moa
+  opindo:  { habitual: 150, semana: 150, nochevieja: 150 },                          // Cabaña O Pindo
+  xallas:  { habitual: 150, semana: 150, nochevieja: 150 },                          // Cabaña Xallas
+  aruna:   { habitual: 150, semana: 150, nochevieja: 150 },                          // Cabaña A Ruña
 };
 
 // Ajuste por número de personas en las cabañas sin jacuzzi (los niños desde 2 años cuentan):
