@@ -268,6 +268,12 @@ function bloqueUnaNoche() {
     <p style="margin-top:1rem">Y a cualquier reserva puedes añadir estos packs de decoración y cena:</p><ul>${packs}</ul></section>`;
 }
 
+const AVISO_NOCHEVIEJA = "<strong>Aviso para Nochevieja:</strong> el 1 de enero no servimos desayuno en recepción. Te dejaremos en la cabaña un desayuno sencillo, preparado el día 31.";
+function incluyeNochevieja(inicio, fin) {
+  for (let d = new Date(inicio); d < fin; d.setDate(d.getDate() + 1)) if (esNochevieja(d)) return true;
+  return false;
+}
+
 function buscar() {
   $("pasoDatos").style.display = "none";
   seleccion = null;
@@ -297,6 +303,7 @@ function buscar() {
   const ocup = plural(adultos, "adulto", "adultos") + (ninos ? " + " + plural(ninos, "niño", "niños") : "");
   const cabecera = `<p class="resumen-busqueda">${formato(inicio)} → ${formato(fin)} · ${plural(noches, "noche", "noches")} · ${ocup}${mascota ? " · mascota" : ""}</p>`;
   busqueda = { inicio, fin, adultos, ninos, mascota };
+  const avisoNV = incluyeNochevieja(inicio, fin) ? `<p class="vacio">${AVISO_NOCHEVIEJA}</p>` : "";
 
   if (!libres.length) {
     let motivo = "No quedan cabañas libres con esos datos. Prueba otras fechas" + (soloJac ? " o quita el filtro de jacuzzi" : "") + ".";
@@ -313,7 +320,7 @@ function buscar() {
       ofertas: Object.keys(OFERTAS).map(id => [id, precioOferta(c, noch, id, ninos)]).filter(x => x[1]) };
   }).sort((a, b) => a.normal.total - b.normal.total);
 
-  $("resultados").innerHTML = cabecera + `<div class="grid">` + datos.map(({ c, normal, ofertas }) => {
+  $("resultados").innerHTML = cabecera + avisoNV + `<div class="grid">` + datos.map(({ c, normal, ofertas }) => {
     const desc = normal.descuento > 0 ? `<br><small>Incluye −${normal.descuento} € de descuento (${normal.detalle[0].nombre})</small>` : "";
     return `<article class="cabin"><div class="body"><h3>${c.nombre}</h3>
       <div class="tags">${c.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
@@ -343,6 +350,7 @@ function pintarResumen() {
   let lineas = `<p><strong>${s.cab.nombre}</strong></p><p>${formato(s.inicio)} → ${formato(s.fin)} · ${plural(s.calc.noches, "noche", "noches")}</p><p>${ocup}</p>`;
   if (s.oferta) lineas += `<p><strong>${s.calc.nombre}</strong><br><small>${s.calc.incluye}</small></p>`;
   else if (s.calc.descuento > 0) lineas += `<p>Estancia: ${s.calc.subtotal} €</p>` + s.calc.detalle.map(d => `<p>${d.nombre}: −${s.calc.descuento} €</p>`).join("");
+  if (incluyeNochevieja(s.inicio, s.fin)) lineas += `<p class="vacio">${AVISO_NOCHEVIEJA}</p>`;
   if (s.mascota) lineas += `<p>Mascota: ${s.mascota} €</p>`;
   lineas += `<p><strong>Total estancia:</strong> ${total} €</p>`;
   if (pack) lineas += `<p><strong>Pack:</strong> ${pack.nombre} · ${pack.precio} € (se paga en destino)</p>`;
